@@ -17,6 +17,7 @@ In 2026 I interned at ByteDance on an agent platform and at TikTok USDS on LLM a
 ## Publications
 
 <ul class="pubs">
+  <li><strong>Jian Zhang</strong>. Fast 4-bit KV-Cache Decoding on Hopper GPUs: Why Existing Kernels Are Slow and How to Fix Them. <em>arXiv preprint</em> arXiv:2611.30027 (2026). <a href="https://arxiv.org/abs/2611.30027">arXiv</a> · <a href="https://github.com/thomaszhang2661/kv4-hopper">code</a></li>
   <li><strong>Jian Zhang</strong>, Ming-Feng Tian, Guang-Xi Jin, Yuan-Feng Xu, Xi Dai. Implementation of LDA+Gutzwiller with Newton's method. <em>Chinese Physics B</em> 26, 017103 (2017). <a href="https://doi.org/10.1088/1674-1056/26/1/017103">doi</a></li>
 </ul>
 
