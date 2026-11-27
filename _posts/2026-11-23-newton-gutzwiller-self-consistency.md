@@ -186,6 +186,26 @@ A reasonable default: use quasi-Newton mixing far from the root, then switch to 
 
 ## The same problem in machine learning
 
+**Linear mixing is gradient descent.** Write the mixing step as x_{k+1} = x_k − λ (x_k − g(x_k)). If x − g(x) were
+the gradient of some loss L, this would be gradient descent with learning rate λ. Near the fixed point the "Hessian"
+is H = I − J, with eigenvalues 1 − μ. The two-channel example above is then gradient descent on a quadratic with
+curvatures 0.05 and 1.5, condition number κ = 1.5/0.05 = 30. The best step, λ = 2/(0.05 + 1.5) ≈ 1.29, is the
+textbook optimal learning rate, and the factor 0.935 per step is the textbook bound (κ − 1)/(κ + 1) = 29/31.
+A slow channel next to an oscillating one is an ill-conditioned problem, and no learning rate fixes ill-conditioning.
+
+**A repulsive fixed point is a saddle.** An eigenvalue μ > 1 gives a negative curvature 1 − μ < 0, so in the
+loss picture that fixed point is a saddle (or a maximum). Gradient descent from a random start almost surely does
+not converge to a strict saddle ([Lee et al. 2016](https://arxiv.org/abs/1602.04915)), the same mechanism that keeps
+linear mixing off such a solution. Newton's method treats all nondegenerate stationary points alike and is
+attracted to saddles, one reason deep learning avoids plain Newton
+([Dauphin et al. 2014](https://arxiv.org/abs/1406.2572)). The two fields want opposite things from the same fact:
+in deep learning a saddle is a trap, while in a self-consistency problem the "saddle" may be the physical solution
+you are looking for, and that is what Newton buys. It is also why the energy check above matters.
+
+The analogy is exact only when J is symmetric, so that x − g(x) really is a gradient. The Gutzwiller map in general is
+not symmetric, and J can have complex eigenvalues (rotating errors), which have no counterpart in gradient descent.
+The per-channel factor 1 − λ(1 − μ) holds either way.
+
 Deep equilibrium models ([Bai, Kolter and Koltun 2019](https://arxiv.org/abs/1909.01377)) define a layer's output as
 a fixed point z = f(z, x), solve it with Broyden or Anderson iterations, and get gradients from the implicit
 function theorem, not by backpropagating through the iterations. Mathematically this is the same as the λ
