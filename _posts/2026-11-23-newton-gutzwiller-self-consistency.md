@@ -211,6 +211,8 @@ a fixed point z = f(z, x), solve it with Broyden or Anderson iterations, and get
 function theorem, not by backpropagating through the iterations. Mathematically this is the same as the λ
 derivatives above: a fixed point, the implicit function theorem, and a choice between exact and approximate Jacobians.
 
+Follow-up: [Adam and Newton both rescale the step. What's the difference?](/2026/11/26/adam-vs-newton/)
+
 ## Reference
 
 J. Zhang, M.-F. Tian, G.-X. Jin, Y.-F. Xu and X. Dai, "Implementation of LDA+Gutzwiller with Newton's method",

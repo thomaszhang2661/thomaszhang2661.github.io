@@ -138,6 +138,8 @@ def newton_fixed_point(g, x, tol=1e-10, max_iter=50):
 
 深度平衡模型（Deep Equilibrium Models，[Bai, Kolter and Koltun 2019](https://arxiv.org/abs/1909.01377)）把一层的输出定义为不动点 z = f(z, x)，用 Broyden 或 Anderson 迭代求解，并用隐函数定理求梯度，而不是对迭代过程反向传播。数学上它和上面 λ 的求导是同一件事：一个不动点、隐函数定理，以及在精确和近似 Jacobian 之间的取舍。
 
+后续：[Adam 和 Newton 都在调步长，差在哪](/2026/11/26/adam-vs-newton-zh/)
+
 ## 参考文献
 
 J. Zhang, M.-F. Tian, G.-X. Jin, Y.-F. Xu and X. Dai, "Implementation of LDA+Gutzwiller with Newton's method", *Chinese Physics B* **26**, 017103 (2017), [doi:10.1088/1674-1056/26/1/017103](https://doi.org/10.1088/1674-1056/26/1/017103).
