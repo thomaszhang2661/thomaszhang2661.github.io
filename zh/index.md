@@ -26,6 +26,9 @@ alt_url: /
 - vLLM [#41343](https://github.com/vllm-project/vllm/issues/41343)：FP8 KV cache 为什么会让 Qwen2 系推理模型悄悄失效（第 0 层的 key 偏置），附测量数据和绕过办法。
 - vLLM [#67176](https://github.com/vllm-project/vllm/issues/67176)：UltraQuant 4 位 KV 的缩放常数；从 0.156 改成 0.2，同样的显存下，三个模型的 KL 散度降低 40–56%。
 - vLLM [#46461](https://github.com/vllm-project/vllm/pull/46461)、[#67789](https://github.com/vllm-project/vllm/pull/67789)：证明 TurboQuant 的已缓存 KV bug（前缀缓存或分块 prefill 下答错，且不报错）同样影响 UltraQuant，并在 H200 上端到端验证了修复（两种触发方式都从 0/4 变为 4/4 答对）。
+- vLLM [#54035](https://github.com/vllm-project/vllm/issues/54035)：从调度层面复现了 FP8 KV + FlashAttention 的不一致：打开 batch invariance 后，同一个 prompt 的贪心输出随调度方式变化（0.33.0 上最少只有 8/16 不变），BF16 和 Triton 路径都保持 16/16。
+- LMCache [#6701](https://github.com/LMCache/LMCache/pull/6701)：证明缓存身份 bug 也覆盖 KV-cache 的数据类型（fp8 和 int8 per-token-head 的缓存交叉读取，重启后输出乱码，且不报错），在 H200 上端到端测试了修复，并指出几种 fp8 共用同一个 torch dtype；现在的修复改用 dtype 字符串做键。
+- vLLM [#70274](https://github.com/vllm-project/vllm/pull/70274)（草稿）：一个不依赖具体后端的端到端测试，检查请求读取自己的已缓存 KV、并与更长的新 prompt 同批调度时答案不变；它在 main 上抓到 TurboQuant 的 bug（8/8 答案丢失），合入 #67789 的修复后通过。
 
 ## 经历
 
