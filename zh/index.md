@@ -30,7 +30,8 @@ alt_url: /
 - vLLM [#54035](https://github.com/vllm-project/vllm/issues/54035)：从调度层面复现了 FP8 KV + FlashAttention 的不一致：打开 batch invariance 后，同一个 prompt 的贪心输出随调度方式变化（0.33.0 上最少只有 8/16 不变），BF16 和 Triton 路径都保持 16/16。
 - LMCache [#6701](https://github.com/LMCache/LMCache/pull/6701)：证明缓存身份 bug 也覆盖 KV-cache 的数据类型（fp8 和 int8 per-token-head 的缓存交叉读取，重启后输出乱码，且不报错），在 H200 上端到端测试了修复，并指出几种 fp8 共用同一个 torch dtype；现在的修复改用 dtype 字符串做键。
 - vLLM [#70274](https://github.com/vllm-project/vllm/pull/70274)（草稿）：一个不依赖具体后端的端到端测试，检查请求读取自己的已缓存 KV、并与更长的新 prompt 同批调度时答案不变；它在 main 上抓到 TurboQuant 的 bug（8/8 答案丢失），合入 #67789 的修复后通过。
-- FlashInfer [#10098](https://github.com/flashinfer-ai/flashinfer/issues/10098)：跟踪 issue，计划把一个 Hopper（SM90）上 NVFP4 KV cache 的 decode kernel 贡献到 FlashInfer 的实验性接口；在 H200 上测的 6 个形状里，它比 FlashInfer 自己更快的那个 FP8 decode kernel（XQA 或 FA2）快 1.17–2.10 倍。
+- FlashInfer [#10152](https://github.com/flashinfer-ai/flashinfer/pull/10152)（审查中），跟踪 issue [#10098](https://github.com/flashinfer-ai/flashinfer/issues/10098)：把一个 Hopper（SM90）上 NVFP4 KV cache 的 decode kernel 贡献到 FlashInfer 的实验性接口；在 H200 上测的 6 个形状里，它比 FlashInfer 自己更快的那个 FP8 decode kernel（XQA 或 FA2）快 1.17–2.13 倍。
+- vLLM [#70766](https://github.com/vllm-project/vllm/issues/70766)（RFC）：为 4-bit KV cache 提供一条快速的 Hopper 路径，kernel 放在 FlashInfer，vLLM 只做很薄的后端接入。
 
 ## 经历
 
