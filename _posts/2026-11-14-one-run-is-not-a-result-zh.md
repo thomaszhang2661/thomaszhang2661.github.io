@@ -4,6 +4,7 @@ title: "跑一次不算结果：在 vLLM 里比较 KV cache 格式"
 date: 2026-11-14
 lang: zh-CN
 description: "同一个 BF16 配置、同样的 500 道 MATH-500 题，只打乱顺序：68.4%、67.0%、67.6%。为什么单次贪心解码比较不了 KV cache 格式，以及我现在怎么做。"
+tags: [kv-cache, benchmarking, vllm]
 ---
 
 [English version](/2026/11/14/one-run-is-not-a-result/)

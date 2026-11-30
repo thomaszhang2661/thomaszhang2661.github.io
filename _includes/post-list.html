@@ -1,17 +1,24 @@
-{%- comment -%} Posts in the current language; include.limit caps the count. {%- endcomment -%}
+{%- comment -%}
+Posts in the current language. include.limit caps the count.
+include.section: "main" = LLM inference posts, "side" = posts tagged with a side topic
+(listed in site.side_tags), empty = all posts.
+{%- endcomment -%}
 {%- include lang.html -%}
 {%- assign shown = 0 -%}
 <ul class="post-list">
 {%- for post in site.posts -%}
   {%- assign plang = post.lang | default: "en" -%}
-  {%- if plang == lang -%}
-    {%- if include.limit and shown >= include.limit -%}{%- break -%}{%- endif -%}
-    {%- assign shown = shown | plus: 1 -%}
+  {%- if plang != lang -%}{%- continue -%}{%- endif -%}
+  {%- assign side = false -%}
+  {%- for t in site.side_tags -%}{%- if post.tags contains t -%}{%- assign side = true -%}{%- endif -%}{%- endfor -%}
+  {%- if include.section == "main" and side -%}{%- continue -%}{%- endif -%}
+  {%- if include.section == "side" and side == false -%}{%- continue -%}{%- endif -%}
+  {%- if include.limit and shown >= include.limit -%}{%- break -%}{%- endif -%}
+  {%- assign shown = shown | plus: 1 -%}
     <li>
       <span class="post-meta">{{ post.date | date: "%Y-%m-%d" }}</span>
       <h3><a class="post-link" href="{{ post.url | relative_url }}">{{ post.title | escape }}</a></h3>
       {%- if include.excerpt and post.description -%}<p class="post-desc">{{ post.description | escape }}</p>{%- endif -%}
     </li>
-  {%- endif -%}
 {%- endfor -%}
 </ul>

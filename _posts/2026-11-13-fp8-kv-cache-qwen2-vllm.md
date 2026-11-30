@@ -4,6 +4,7 @@ title: "FP8 KV cache can silently break small Qwen2-based reasoning models in vL
 date: 2026-11-13
 description: "In vLLM 0.33 the default FP8 KV cache drops R1-Distill-Qwen-7B from 71% to 0.5% on MATH-500, with no error. The cause is layer 0's key bias; keeping layer 0 in BF16 fixes it."
 image: /assets/fp8_qwen2_en.png
+tags: [kv-cache, quantization, vllm]
 ---
 
 [中文版](/2026/11/13/fp8-kv-cache-qwen2-vllm-zh/)

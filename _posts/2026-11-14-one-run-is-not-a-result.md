@@ -3,6 +3,7 @@ layout: post
 title: "One run is not a result: comparing KV-cache dtypes in vLLM"
 date: 2026-11-14
 description: "Same BF16 config, same 500 MATH-500 problems, only the order shuffled: 68.4%, 67.0%, 67.6%. Why single greedy runs can't compare KV-cache dtypes, and what I do instead."
+tags: [kv-cache, benchmarking, vllm]
 ---
 
 [中文版](/2026/11/14/one-run-is-not-a-result-zh/)

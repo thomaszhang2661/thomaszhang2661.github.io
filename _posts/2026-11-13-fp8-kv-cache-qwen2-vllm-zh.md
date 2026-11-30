@@ -5,6 +5,7 @@ date: 2026-11-13
 lang: zh-CN
 description: "vLLM 0.33 默认的 FP8 KV cache 让 R1-Distill-Qwen-7B 在 MATH-500 上从 71% 掉到 0.5%，不报错。原因在第 0 层的 key 偏置，第 0 层保持 BF16 就能修好。"
 image: /assets/fp8_qwen2_zh.png
+tags: [kv-cache, quantization, vllm]
 ---
 
 [English version](/2026/11/13/fp8-kv-cache-qwen2-vllm/)

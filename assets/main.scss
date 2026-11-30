@@ -23,3 +23,8 @@
 .post-desc { color: #555; font-size: 0.92rem; margin: 2px 0 0; }
 .lang-switch { font-weight: 600; }
 .footer-line { display: flex; gap: 8px; flex-wrap: wrap; color: #828282; font-size: 0.9rem; }
+.oss { display: block; overflow-x: auto; font-size: 0.92rem; }
+.oss th, .oss td { vertical-align: top; }
+.oss td:first-child { white-space: nowrap; }
+.oss td:last-child { white-space: nowrap; color: #555; }
+@media (max-width: 600px) { .oss td:first-child, .oss td:last-child { white-space: normal; } }

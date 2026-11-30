@@ -1,16 +1,16 @@
 ---
 layout: default
 title: Jian (Thomas) Zhang
-description: ML engineer working on LLM inference and agent systems.
+description: "ML engineer working on LLM inference: low-bit KV caches, GPU kernels, and silent accuracy bugs in serving engines."
 alt_url: /zh/
 redirect_from:
   - /about/
 ---
 <div class="home" markdown="1">
 
-{% include profile.html name="Jian (Thomas) Zhang" tagline="ML engineer working on LLM inference and agent systems." %}
+{% include profile.html name="Jian (Thomas) Zhang" tagline="ML engineer working on LLM inference: low-bit KV caches, GPU kernels, and silent accuracy bugs in serving engines." %}
 
-I work on LLM inference: KV-cache quantization, attention kernels on NVIDIA Hopper, and serving with vLLM. I also build LLM agent systems.
+I work on LLM inference: KV-cache quantization, attention kernels on NVIDIA Hopper, and tracking down cases where serving engines (vLLM, LMCache) return wrong answers without an error.
 
 In 2026 I interned at ByteDance on an agent platform and at TikTok USDS on LLM agents for crash triage. Before that I spent three years as a machine learning engineer at an education-technology company in Beijing, where I took handwriting recognition from 93% to 99.6% word accuracy. I hold a Ph.D. in condensed matter physics from the University of Chinese Academy of Sciences (Institute of Physics), where I worked on numerical methods for strongly correlated electrons.
 
@@ -23,15 +23,20 @@ In 2026 I interned at ByteDance on an agent platform and at TikTok USDS on LLM a
 
 ## Open source
 
-- vLLM [#41343](https://github.com/vllm-project/vllm/issues/41343): why the FP8 KV cache silently breaks Qwen2-family reasoning models (layer 0's key bias), with measurements and workarounds.
-- vLLM [#63081](https://github.com/vllm-project/vllm/pull/63081): data for the startup warning on a large first-layer key bias. Under the FP8 KV cache, MATH-500 drops from 71.0% to 0.5% on DeepSeek-R1-Distill-Qwen-7B and recovers to 71.5% with layer 0 kept in BF16. A check in a second engine (llama.cpp's new `f8_e4m3` cache) shows that calibrated per-layer scales do not help, keeping layer 0 does, and across 10 checkpoints exactly the five with a first-layer key bias collapse.
-- vLLM [#67176](https://github.com/vllm-project/vllm/issues/67176): UltraQuant's 4-bit KV scale constant; changing 0.156 to 0.2 lowers KL divergence by 40–56% on three models at the same memory.
-- vLLM [#46461](https://github.com/vllm-project/vllm/pull/46461), [#67789](https://github.com/vllm-project/vllm/pull/67789): showed that TurboQuant's cached-KV bug (wrong answers under prefix caching or chunked prefill, with no error) also affects UltraQuant, and validated the fix end to end on H200 (0/4 → 4/4 correct on both triggers).
-- vLLM [#54035](https://github.com/vllm-project/vllm/issues/54035): a scheduling-level reproduction of the FP8 KV + FlashAttention mismatch: with batch invariance on, the same prompt's greedy tokens depend on how it is scheduled (as few as 8/16 prompts unchanged on 0.33.0), while the BF16 and Triton paths stay at 16/16.
-- LMCache [#6701](https://github.com/LMCache/LMCache/pull/6701): showed that the cache-identity bug also covers the KV-cache dtype (fp8 and int8 per-token-head caches read across each other give garbage after a restart, with no error), tested the fix end to end on H200, and pointed out that fp8 variants share one torch dtype; the fix now keys on the dtype string.
-- vLLM [#70274](https://github.com/vllm-project/vllm/pull/70274) (draft): a backend-independent end-to-end test that a request reading its own cached KV keeps its answer next to a longer fresh prompt; it catches the TurboQuant bug on main (8/8 answers lost) and passes with the fix in #67789.
-- FlashInfer [#10152](https://github.com/flashinfer-ai/flashinfer/pull/10152) (under review), tracking issue [#10098](https://github.com/flashinfer-ai/flashinfer/issues/10098): a Hopper (SM90) decode kernel for the NVFP4 KV cache on FlashInfer's experimental track; on an H200 it is 1.17–2.13× faster than the faster of FlashInfer's own FP8 decode kernels (XQA and FA2) at the six shapes measured.
-- vLLM [#70766](https://github.com/vllm-project/vllm/issues/70766) (RFC): a fast Hopper path for 4-bit KV caches, with the kernel in FlashInfer and thin backend wiring in vLLM.
+Status as of 2026-11-30; most recent first.
+
+| Item | What I did, and the result | Status |
+|---|---|---|
+| FlashInfer [#10152](https://github.com/flashinfer-ai/flashinfer/pull/10152), [#10098](https://github.com/flashinfer-ai/flashinfer/issues/10098) | My PR and tracking issue: a Hopper (SM90) decode kernel for the NVFP4 KV cache. On an H200 it is 1.17–2.13× faster than the faster of FlashInfer's own FP8 decode kernels (XQA and FA2) at the six shapes measured. | PR open, in review |
+| vLLM [#70766](https://github.com/vllm-project/vllm/issues/70766) | My RFC: a fast Hopper path for 4-bit KV caches, with the kernel in FlashInfer and thin backend wiring in vLLM. | Open |
+| vLLM [#63081](https://github.com/vllm-project/vllm/pull/63081) | Data for a startup warning on a large first-layer key bias. Under the FP8 KV cache, MATH-500 drops from 71.0% to 0.5% on DeepSeek-R1-Distill-Qwen-7B and recovers to 71.5% with layer 0 in BF16. Cross-check in llama.cpp's `f8_e4m3` cache: calibrated per-layer scales do not help; of 10 checkpoints, exactly the five with a first-layer key bias collapse. | PR open |
+| vLLM [#70274](https://github.com/vllm-project/vllm/pull/70274) | My PR: a backend-independent test that a request reading its own cached KV keeps its answer next to a longer fresh prompt. It catches the TurboQuant bug on main (8/8 answers lost) and passes with the fix in #67789. | PR open |
+| LMCache [#6701](https://github.com/LMCache/LMCache/pull/6701) | Showed the cache-identity bug also covers the KV dtype: fp8 and int8 caches read across each other give garbage after a restart, with no error. Tested the fix end to end on H200; the fix now keys on the dtype string, since fp8 variants share one torch dtype. | PR open |
+| vLLM [#54035](https://github.com/vllm-project/vllm/issues/54035) | A scheduling-level reproduction: with batch invariance on, FP8 KV + FlashAttention keeps as few as 8/16 prompts' greedy tokens across schedules (0.33.0); the BF16 and Triton paths stay at 16/16. | Issue open |
+| vLLM [#46461](https://github.com/vllm-project/vllm/pull/46461), [#67789](https://github.com/vllm-project/vllm/pull/67789) | Showed TurboQuant's cached-KV bug (wrong answers under prefix caching or chunked prefill, no error) also affects UltraQuant; validated the fix end to end on H200: 0/4 → 4/4 correct on both triggers. | PRs open |
+| vLLM [#67176](https://github.com/vllm-project/vllm/issues/67176) | My RFC: UltraQuant's 4-bit KV scale constant. Changing 0.156 to 0.2 lowers KL divergence by 40–56% on three models at the same memory. | Open |
+| vLLM [#41343](https://github.com/vllm-project/vllm/issues/41343) | Why the FP8 KV cache silently breaks Qwen2-family reasoning models (layer 0's key bias), with measurements and a workaround. [Post](/2026/11/13/fp8-kv-cache-qwen2-vllm/) | Issue open |
+{: .oss}
 
 ## Experience
 
