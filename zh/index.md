@@ -27,7 +27,7 @@ alt_url: /
 
 | 条目 | 我做了什么，结果如何 | 状态 |
 |---|---|---|
-| FlashInfer [#10152](https://github.com/flashinfer-ai/flashinfer/pull/10152)、[#10098](https://github.com/flashinfer-ai/flashinfer/issues/10098) | 我提的 PR 和跟踪 issue：Hopper（SM90）上 NVFP4 KV cache 的 decode kernel。在 H200 上测的 6 个形状里，比 FlashInfer 自己更快的那个 FP8 decode kernel（XQA 或 FA2）快 1.17–2.12 倍。 | PR 审查中 |
+| FlashInfer [#10152](https://github.com/flashinfer-ai/flashinfer/pull/10152)、[#10098](https://github.com/flashinfer-ai/flashinfer/issues/10098) | 我提的 PR 和跟踪 issue：Hopper（SM90）上 NVFP4 KV cache 的 decode kernel。在 H200 上测的 6 个形状里，比 FlashInfer 自己更快的那个 FP8 decode kernel（XQA 或 FA2）快 1.19–2.10 倍（XQA 关闭 PDL 时为 1.19–1.80 倍）。 | PR 审查中 |
 | vLLM [#70766](https://github.com/vllm-project/vllm/issues/70766) | 我提的 RFC：为 4-bit KV cache 提供一条快速的 Hopper 路径，kernel 放在 FlashInfer，vLLM 只做很薄的后端接入。 | 讨论中 |
 | vLLM [#63081](https://github.com/vllm-project/vllm/pull/63081) | 为"第一层 key 偏置过大时启动告警"提供数据。FP8 KV cache 下，DeepSeek-R1-Distill-Qwen-7B 的 MATH-500 从 71.0% 掉到 0.5%，第 0 层保留 BF16 后恢复到 71.5%。在 llama.cpp 的 `f8_e4m3` cache 上交叉验证：按层校准缩放因子无效；10 个模型里，恰好是带第一层 key 偏置的 5 个崩溃。 | PR 未合入 |
 | vLLM [#70274](https://github.com/vllm-project/vllm/pull/70274) | 我提的 PR：不依赖具体后端的端到端测试，检查请求读取自己的已缓存 KV、与更长的新 prompt 同批调度时答案不变。它在 main 上抓到 TurboQuant 的 bug（8/8 答案丢失），合入 #67789 的修复后通过。 | PR 未合入 |
