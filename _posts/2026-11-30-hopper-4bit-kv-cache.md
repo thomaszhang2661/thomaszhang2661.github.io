@@ -110,6 +110,13 @@ dependency chains are the likely remaining limit; we could not confirm it, becau
 available on our cluster, and we have not reduced it further. Moving K and V
 onto FP8 tensor cores after a cheap bit placement (described in the report) raises it to 79–89%.
 
+The kernel alone, timed at 11 batch × context shapes against the faster of XQA and FlashAttention-4's native FP8 (= 1):
+
+![Decode kernel speed-up over the fastest FP8 kernel at 11 shapes, H200](/assets/kv4_kernel_speedup.png)
+
+Blue is the default kernel (1.10–1.48×). Orange and grey are the variants that also run K, or K and V, on FP8 tensor
+cores. Yellow is FlashInfer's NVFP4 decode, the kernel behind vLLM's `nvfp4` KV cache, which is 1.47–2.62× slower than the fastest FP8 kernel.
+
 ## What you get in vLLM
 
 Through a vLLM 0.33 plugin, with an accuracy recipe (K mean removal, K rotation, four BF16 sink tokens, layer 0 in
@@ -127,6 +134,11 @@ a sensitive layer in higher precision is common practice; the kernel is the new 
 | Accuracy against BF16 KV (five models, repeated runs) | the 95% intervals exclude losses larger than about 3.5 points |
 | Accuracy at 120K tokens (Llama-3.1-8B, multi-key retrieval) | 15 points below BF16 KV (vLLM's default FP8 path: 13 below) |
 | Decode kernel alone, 11 shapes | 1.10–1.48× faster than the faster of XQA and FlashAttention-4's native FP8 |
+
+![Decode step time in vLLM 0.33: FP8, vLLM NVFP4 and ours, Llama-3.1-8B on H200](/assets/kv4_vllm_decode_step.png)
+
+Decode step time in vLLM for Llama-3.1-8B on one H200; the labels are our speed-up over FP8. vLLM's own NVFP4 cache
+(grey) takes about twice as long as FP8 at batch 32 and above.
 
 **Serving under load: two different numbers.** The larger cache helps most when traffic spikes. Starting from an
 empty cache, one H200 absorbed a 600-second burst of a reasoning-like stream (1K input, 8K output tokens) at

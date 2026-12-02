@@ -64,6 +64,12 @@ H200 每秒最多发射约 33 万亿条线程指令（132 个 SM × 4 个调度�
 
 指令数已经在预算内，为什么还到不了 100%？在预算内是必要条件，不是充分条件。batch 8 及以上时，paged kernel 达到峰值带宽的 68–74%，而一个只读 cache 的 kernel 能到 93–95%，所以剩下的差距在解码的工作上，不在加载上。这时读取的字节数和任何一条流水线的吞吐都没有接近上限，而 kernel 中 57% 的指令用来重建和缩放 4-bit 值，每个值都要经过一串相互依赖的整数和半精度运算，才能交给 tensor core。指令延迟和这些依赖链很可能是剩下的瓶颈；我们没能证实，因为集群上拿不到 GPU 的 stall 计数器，也没有进一步优化。把 K 和 V 经过一次便宜的位放置后搬到 FP8 tensor core 上（报告里有介绍），能把这个比例提高到 79–89%。
 
+单看 kernel，在 11 个 batch × 上下文形状上，和 XQA 与 FlashAttention-4 原生 FP8 中更快的那个（记为 1）比：
+
+![11 个形状上 decode kernel 相对最快 FP8 kernel 的加速比，H200](/assets/kv4_kernel_speedup.png)
+
+蓝色是默认版本（1.10–1.48×）。橙色和灰色是另外把 K、或 K 和 V 放到 FP8 tensor core 上算的变体。黄色是 FlashInfer 的 NVFP4 decode，也就是 vLLM `nvfp4` KV cache 背后的 kernel，比最快的 FP8 kernel 慢 1.47–2.62×。
+
 ## 在 vLLM 里能得到什么
 
 通过一个 vLLM 0.33 插件，配合一套精度方案（K 去均值、K 旋转、4 个 BF16 sink token、第 0 层用 BF16），和 vLLM 跑在 FlashInfer + XQA decode 上的 FP8 KV cache 对比：（方案的各个部分都不是新的：K 去均值沿用 SageAttention 的 "smooth K"，Hadamard 旋转来自 QuaRot，BF16 sink token 来自 StreamingLLM 和 IntactKV，敏感层保留高精度是常见做法；新的是 kernel）
@@ -78,6 +84,10 @@ H200 每秒最多发射约 33 万亿条线程指令（132 个 SM × 4 个调度�
 | 相对 BF16 KV 的精度（五个模型，重复运行） | 95% 置信区间排除了大于约 3.5 个点的损失 |
 | 120K token 时的精度（Llama-3.1-8B，多 key 检索） | 比 BF16 KV 低 15 个点（vLLM 默认的 FP8 路径：低 13 个点） |
 | 单看 decode kernel，11 个形状 | 比 XQA 和 FlashAttention-4 原生 FP8 中更快的那个还快 1.10–1.48× |
+
+![vLLM 0.33 中 decode 每步耗时：FP8、vLLM NVFP4 和我们的方案，Llama-3.1-8B，H200](/assets/kv4_vllm_decode_step.png)
+
+vLLM 里 Llama-3.1-8B 在一张 H200 上 decode 每步的耗时；柱上标的是我们相对 FP8 的加速比。vLLM 自带的 NVFP4 cache（灰色）在 batch 32 及以上大约要 FP8 的两倍时间。
 
 **有负载时的服务能力：两个不同的数字。** 更大的 cache 在流量突增时最有用。从空 cache 开始，一张 H200 在 600 秒的突发里承受的推理类请求流（1K 输入、8K 输出 token）速率，是 FP8 的 1.23–1.32×（Llama-3.1-8B）、1.45–1.80×（Qwen3-32B）和 1.67–2.20×（Qwen2.5-72B）；在较高的速率下，FP8 的 cache 被占满、请求被抢占，而我们在 Llama-3.1-8B 上的 cache 占用始终不超过 81%。这些结果大多数点只有一个 seed。一张 GPU 能不能*持续*承受更高的速率，是另一个问题，我们没有得出定论。一个事先固定规则的稳态测试，在三个模型的计划速率上都没有显示出增益；这些计划速率取自突发测试的结果，结果对我们的配置来说定得太高了。看到结果后补测的速率给出的持续增益下界，在 Qwen3-32B 上约 1.31×，在 Qwen2.5-72B 上约 1.14×，在 Llama-3.1-8B 上的区间包含"没有增益"；因为这些速率是看过数据后选的，而且大多只有一个 seed，报告不声称有持续增益。如果你的流量是突发型的，第一个数字才是相关的；如果是平稳流量，请在自己的负载上实测。
 
