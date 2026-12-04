@@ -17,7 +17,7 @@ In 2026 I interned at ByteDance on an agent platform and at TikTok USDS on LLM a
 ## Publications
 
 <ul class="pubs">
-  <li><strong>Jian Zhang</strong>. Fast 4-bit KV-Cache Decoding on Hopper GPUs Without FP4 Hardware. <em>arXiv preprint</em> arXiv:2611.30027 (2026). <a href="https://arxiv.org/abs/2611.30027">arXiv</a> · <a href="https://github.com/thomaszhang2661/kv4-hopper">code</a></li>
+  <li><strong>Jian Zhang</strong>. Faster than FP8 Without FP4 Hardware: 4-bit KV-Cache Decoding on Hopper GPUs. <em>arXiv preprint</em> arXiv:2611.30027 (2026). <a href="https://arxiv.org/abs/2611.30027">arXiv</a> · <a href="https://pypi.org/project/kv4-hopper/">PyPI</a> · <a href="https://github.com/thomaszhang2661/kv4-hopper">code</a></li>
   <li><strong>Jian Zhang</strong>, Ming-Feng Tian, Guang-Xi Jin, Yuan-Feng Xu, Xi Dai. Implementation of LDA+Gutzwiller with Newton's method. <em>Chinese Physics B</em> 26, 017103 (2017). <a href="https://doi.org/10.1088/1674-1056/26/1/017103">doi</a></li>
 </ul>
 
@@ -28,6 +28,7 @@ Status as of 2026-11-30; most recent first.
 | Item | What I did, and the result | Status |
 |---|---|---|
 | FlashInfer [#10152](https://github.com/flashinfer-ai/flashinfer/pull/10152), [#10098](https://github.com/flashinfer-ai/flashinfer/issues/10098) | My PR and tracking issue: a Hopper (SM90) decode kernel for the NVFP4 KV cache. On an H200 it is 1.19–2.10× faster than the faster of FlashInfer's own FP8 decode kernels (XQA and FA2) at the six shapes measured (1.19–1.80× with XQA's PDL off). | PR open, in review |
+| BitDecoding [#8](https://github.com/OpenBitSys/BitDecoding/issues/8) | Found that the Hopper K-projection path decodes only 32 of 128 head dimensions in the CUDA kernel; filed a reproducer. | Issue open |
 | vLLM [#70766](https://github.com/vllm-project/vllm/issues/70766) | My RFC: a fast Hopper path for 4-bit KV caches, with the kernel in FlashInfer and thin backend wiring in vLLM. | Open |
 | vLLM [#63081](https://github.com/vllm-project/vllm/pull/63081) | Data for a startup warning on a large first-layer key bias. Under the FP8 KV cache, MATH-500 drops from 71.0% to 0.5% on DeepSeek-R1-Distill-Qwen-7B and recovers to 71.5% with layer 0 in BF16. Cross-check in llama.cpp's `f8_e4m3` cache: calibrated per-layer scales do not help; of 10 checkpoints, exactly the five with a first-layer key bias collapse. | PR open |
 | vLLM [#70274](https://github.com/vllm-project/vllm/pull/70274) | My PR: a backend-independent test that a request reading its own cached KV keeps its answer next to a longer fresh prompt. It catches the TurboQuant bug on main (8/8 answers lost) and passes with the fix in #67789. | PR open |
