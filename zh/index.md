@@ -17,21 +17,22 @@ alt_url: /
 ## 论文
 
 <ul class="pubs">
-  <li><strong>Jian Zhang</strong>. Fast 4-bit KV-Cache Decoding on Hopper GPUs Without FP4 Hardware. <em>arXiv 预印本</em> arXiv:2611.30027 (2026). <a href="https://arxiv.org/abs/2611.30027">arXiv</a> · <a href="https://github.com/thomaszhang2661/kv4-hopper">代码</a></li>
+  <li><strong>Jian Zhang</strong>. Faster than FP8 Without FP4 Hardware: 4-bit KV-Cache Decoding on Hopper GPUs. <em>arXiv 预印本</em> arXiv:2611.30027 (2026). <a href="https://arxiv.org/abs/2611.30027">arXiv</a> · <a href="https://pypi.org/project/kv4-hopper/">PyPI</a> · <a href="https://github.com/thomaszhang2661/kv4-hopper">代码</a></li>
   <li><strong>Jian Zhang</strong>, Ming-Feng Tian, Guang-Xi Jin, Yuan-Feng Xu, Xi Dai. Implementation of LDA+Gutzwiller with Newton's method. <em>Chinese Physics B</em> 26, 017103 (2017). <a href="https://doi.org/10.1088/1674-1056/26/1/017103">doi</a></li>
 </ul>
 
 ## 开源
 
-状态截至 2026-11-30，按时间从新到旧。
+状态截至 2026-12-09，按时间从新到旧。
 
 | 条目 | 我做了什么，结果如何 | 状态 |
 |---|---|---|
 | FlashInfer [#10152](https://github.com/flashinfer-ai/flashinfer/pull/10152)、[#10098](https://github.com/flashinfer-ai/flashinfer/issues/10098) | 我提的 PR 和跟踪 issue：Hopper（SM90）上 NVFP4 KV cache 的 decode kernel。在 H200 上测的 6 个形状里，比 FlashInfer 自己更快的那个 FP8 decode kernel（XQA 或 FA2）快 1.19–2.10 倍（XQA 关闭 PDL 时为 1.19–1.80 倍）。 | PR 审查中 |
+| BitDecoding [#8](https://github.com/OpenBitSys/BitDecoding/issues/8) | 发现 Hopper 上 K 投影路径的 CUDA kernel 只解码了 128 个 head 维度中的 32 个；提交了复现脚本。 | issue 未关闭 |
 | vLLM [#70766](https://github.com/vllm-project/vllm/issues/70766) | 我提的 RFC：为 4-bit KV cache 提供一条快速的 Hopper 路径，kernel 放在 FlashInfer，vLLM 只做很薄的后端接入。 | 讨论中 |
 | vLLM [#63081](https://github.com/vllm-project/vllm/pull/63081) | 为"第一层 key 偏置过大时启动告警"提供数据。FP8 KV cache 下，DeepSeek-R1-Distill-Qwen-7B 的 MATH-500 从 71.0% 掉到 0.5%，第 0 层保留 BF16 后恢复到 71.5%。在 llama.cpp 的 `f8_e4m3` cache 上交叉验证：按层校准缩放因子无效；10 个模型里，恰好是带第一层 key 偏置的 5 个崩溃。 | PR 未合入 |
 | vLLM [#70274](https://github.com/vllm-project/vllm/pull/70274) | 我提的 PR：不依赖具体后端的端到端测试，检查请求读取自己的已缓存 KV、与更长的新 prompt 同批调度时答案不变。它在 main 上抓到 TurboQuant 的 bug（8/8 答案丢失），合入 #67789 的修复后通过。 | PR 未合入 |
-| LMCache [#6701](https://github.com/LMCache/LMCache/pull/6701) | 证明缓存身份 bug 也覆盖 KV 的数据类型：fp8 和 int8 的缓存交叉读取，重启后输出乱码，且不报错。在 H200 上端到端测试了修复；因为几种 fp8 共用同一个 torch dtype，修复改用 dtype 字符串做键。 | PR 未合入 |
+| LMCache [#6701](https://github.com/LMCache/LMCache/pull/6701) | 证明缓存身份 bug 也覆盖 KV 的数据类型：fp8 和 int8 的缓存交叉读取，重启后输出乱码，且不报错。在 H200 上端到端测试了修复；因为几种 fp8 共用同一个 torch dtype，修复改用 dtype 字符串做键。 | 已合入 |
 | vLLM [#54035](https://github.com/vllm-project/vllm/issues/54035) | 从调度层面复现：打开 batch invariance 后，FP8 KV + FlashAttention 下同一 prompt 的贪心输出随调度方式变化（0.33.0 上最少只有 8/16 不变），BF16 和 Triton 路径都是 16/16。 | issue 未关闭 |
 | vLLM [#46461](https://github.com/vllm-project/vllm/pull/46461)、[#67789](https://github.com/vllm-project/vllm/pull/67789) | 证明 TurboQuant 的已缓存 KV bug（前缀缓存或分块 prefill 下答错，且不报错）同样影响 UltraQuant；在 H200 上端到端验证修复：两种触发方式都从 0/4 变为 4/4 答对。 | PR 未合入 |
 | vLLM [#67176](https://github.com/vllm-project/vllm/issues/67176) | 我提的 RFC：UltraQuant 4 位 KV 的缩放常数；从 0.156 改成 0.2，同样的显存下，三个模型的 KL 散度降低 40–56%。 | 讨论中 |

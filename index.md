@@ -23,7 +23,7 @@ In 2026 I interned at ByteDance on an agent platform and at TikTok USDS on LLM a
 
 ## Open source
 
-Status as of 2026-11-30; most recent first.
+Status as of 2026-12-09; most recent first.
 
 | Item | What I did, and the result | Status |
 |---|---|---|
@@ -32,7 +32,7 @@ Status as of 2026-11-30; most recent first.
 | vLLM [#70766](https://github.com/vllm-project/vllm/issues/70766) | My RFC: a fast Hopper path for 4-bit KV caches, with the kernel in FlashInfer and thin backend wiring in vLLM. | Open |
 | vLLM [#63081](https://github.com/vllm-project/vllm/pull/63081) | Data for a startup warning on a large first-layer key bias. Under the FP8 KV cache, MATH-500 drops from 71.0% to 0.5% on DeepSeek-R1-Distill-Qwen-7B and recovers to 71.5% with layer 0 in BF16. Cross-check in llama.cpp's `f8_e4m3` cache: calibrated per-layer scales do not help; of 10 checkpoints, exactly the five with a first-layer key bias collapse. | PR open |
 | vLLM [#70274](https://github.com/vllm-project/vllm/pull/70274) | My PR: a backend-independent test that a request reading its own cached KV keeps its answer next to a longer fresh prompt. It catches the TurboQuant bug on main (8/8 answers lost) and passes with the fix in #67789. | PR open |
-| LMCache [#6701](https://github.com/LMCache/LMCache/pull/6701) | Showed the cache-identity bug also covers the KV dtype: fp8 and int8 caches read across each other give garbage after a restart, with no error. Tested the fix end to end on H200; the fix now keys on the dtype string, since fp8 variants share one torch dtype. | PR open |
+| LMCache [#6701](https://github.com/LMCache/LMCache/pull/6701) | Showed the cache-identity bug also covers the KV dtype: fp8 and int8 caches read across each other give garbage after a restart, with no error. Tested the fix end to end on H200; the fix now keys on the dtype string, since fp8 variants share one torch dtype. | Merged |
 | vLLM [#54035](https://github.com/vllm-project/vllm/issues/54035) | A scheduling-level reproduction: with batch invariance on, FP8 KV + FlashAttention keeps as few as 8/16 prompts' greedy tokens across schedules (0.33.0); the BF16 and Triton paths stay at 16/16. | Issue open |
 | vLLM [#46461](https://github.com/vllm-project/vllm/pull/46461), [#67789](https://github.com/vllm-project/vllm/pull/67789) | Showed TurboQuant's cached-KV bug (wrong answers under prefix caching or chunked prefill, no error) also affects UltraQuant; validated the fix end to end on H200: 0/4 → 4/4 correct on both triggers. | PRs open |
 | vLLM [#67176](https://github.com/vllm-project/vllm/issues/67176) | My RFC: UltraQuant's 4-bit KV scale constant. Changing 0.156 to 0.2 lowers KL divergence by 40–56% on three models at the same memory. | Open |
