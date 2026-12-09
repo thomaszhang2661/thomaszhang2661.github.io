@@ -12,7 +12,7 @@ redirect_from:
 
 I work on LLM inference: KV-cache quantization, attention kernels on NVIDIA Hopper, and tracking down cases where serving engines (vLLM, LMCache) return wrong answers without an error.
 
-In 2026 I interned at ByteDance on an agent platform and at TikTok USDS on LLM agents for crash triage. Before that I spent three years as a machine learning engineer at an education-technology company in Beijing, where I took handwriting recognition from 93% to 99.6% word accuracy. I hold a Ph.D. in condensed matter physics from the University of Chinese Academy of Sciences (Institute of Physics), where I worked on numerical methods for strongly correlated electrons.
+In 2026 I interned at ByteDance on an agent platform and at TikTok USDS on LLM agents for crash triage. Before that I spent three years as a machine learning engineer at an education-technology company in Beijing, where I took English handwriting recognition from 93% to 99.6% word accuracy. I hold a Ph.D. in condensed matter physics from the University of Chinese Academy of Sciences (Institute of Physics), where I worked on numerical methods for strongly correlated electrons.
 
 ## Publications
 
@@ -49,7 +49,7 @@ Status as of 2026-12-09.
 <ul class="cv">
   <li><span class="when">2026.05 – 2026.09</span><span class="what"><strong>Machine Learning Engineer Intern</strong>, TikTok USDS Joint Venture, San Jose<small>An LLM-agent pipeline for crash triage and repair (a debugging agent paired with a code-fix agent); its fixes shipped across several releases and resolved a large share of recurring crashes.</small></span></li>
   <li><span class="when">2026.01 – 2026.04</span><span class="what"><strong>Research Scientist Intern</strong>, ByteDance, San Jose<small>Agent platform: hybrid keyword + vector skill retrieval (about 95% fewer context tokens, accuracy held past 1,000 skills), and a persistent to-do plugin for long multi-agent tasks.</small></span></li>
-  <li><span class="when">2021.06 – 2024.08</span><span class="what"><strong>Machine Learning Engineer</strong>, Beijing TianXuewang Education Technology Co., Ltd.<small>Handwriting recognition from 93% to 99.6% word accuracy, used in more than 100 schools; the product's first Chinese handwriting recognition.</small></span></li>
+  <li><span class="when">2021.06 – 2024.08</span><span class="what"><strong>Machine Learning Engineer</strong>, Beijing TianXuewang Education Technology Co., Ltd.<small>English handwriting recognition from 93% to 99.6% word accuracy, used in more than 100 schools; the product's first Chinese handwriting recognition.</small></span></li>
   <li><span class="when">2013 – 2018</span><span class="what"><strong>Ph.D. researcher</strong>, Institute of Physics, Chinese Academy of Sciences<small>Replaced a solver that cycled without converging with Newton's method and an analytic gradient (90% less compute time); published in Chinese Physics B.</small></span></li>
 </ul>
 
@@ -57,7 +57,7 @@ Status as of 2026-12-09.
 
 <ul class="cv">
   <li><span class="when">2024 – 2026</span><span class="what"><strong>M.S., Computer Science</strong>, Northeastern University</span></li>
-  <li><span class="when">2010 – 2018</span><span class="what"><strong>Ph.D., Condensed Matter Physics</strong>, University of Chinese Academy of Sciences</span></li>
+  <li><span class="when">2010 – 2018</span><span class="what"><strong>Ph.D., Condensed Matter Physics</strong>, University of Chinese Academy of Sciences (M.S.–Ph.D. program)</span></li>
   <li><span class="when">2006 – 2010</span><span class="what"><strong>B.S., Physics</strong>, Lanzhou University</span></li>
 </ul>
 
